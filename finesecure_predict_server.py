@@ -7,7 +7,7 @@ CORS(app)
 model = joblib.load('../Finsecure_Bankmodel.joblib')
 hot_encoder = joblib.load('Hot_encooder.joblib')
 scaler = joblib.load('Scaler.joblib')
-decisional_seuil = 0.14
+decisional_seuil = 0.20
 @app.route('/Finsecure_predict_systeme',methods=['POST'])
 def Finsecure_predict_systeme():
     try:
@@ -57,6 +57,7 @@ def Finsecure_predict_systeme():
         #predict
         if model_version == "Pro":
             model = joblib.load('../Finsecure_Bankmodel_Pro.joblib')
+            decisional_seuil = 0.14
 
         predict_data = model.predict_proba(final_data)
         predict = (predict_data[:, 1] >= decisional_seuil).astype(int)
