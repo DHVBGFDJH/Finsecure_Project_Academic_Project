@@ -10,6 +10,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import RandomizedSearchCV
 import warnings
 import joblib
 warnings.filterwarnings("ignore")
@@ -20,19 +21,7 @@ print(df.columns.tolist())
 #Definition des differents model
 models = {
     "Log_reg":LogisticRegression(),
-     "RandomForest": RandomForestClassifier(
-    n_estimators=500,
-    criterion="gini",
-    max_depth=20,
-    min_samples_split=5,
-    min_samples_leaf=2,
-    max_features="sqrt",
-    bootstrap=True,
-    max_samples=0.8,
-    class_weight=None,
-    random_state=42,
-    n_jobs=-1
-),
+     "RandomForest": RandomForestClassifier(random_state=42),
     "DecisionTree":DecisionTreeClassifier(),
     "KNeighborsClassifier":KNeighborsClassifier(),
 }
@@ -199,6 +188,66 @@ ax.grid()
 plt.show()
 
 #INTERPRETATION DES RESULTATS
+model_to_save = models['RandomForest']
+params = {
+    "n_estimators": [200, 300, 500, 700, 900],
+
+    "max_depth": [10, 20, 30, 40, 50, None],
+
+    "min_samples_split": [2, 5, 10, 15, 20],
+
+    "min_samples_leaf": [1, 2, 3, 4, 6, 8],
+
+    "max_features": ["sqrt", "log2", 0.5],
+
+    "criterion": ["gini", "entropy"],
+
+    "bootstrap": [True],
+
+    "class_weight": [
+        "balanced",
+        "balanced_subsample"
+    ]
+}
+grid_search = RandomizedSearchCV(
+    estimator=model_to_save,
+    param_distributions=params,
+    n_iter=30,
+    cv=3,
+    scoring="f1",
+    n_jobs=2,
+    verbose=2,
+    random_state=42
+)
+grid_search.fit(xtrain, ytrain)
+best_params = grid_search.best_params_
+best_model = grid_search.best_estimator_
+best_score = grid_search.best_score_
+best_model_pred = best_model.predict(xtest)
+print("Recall best model:",recall_score(ytest, best_model_pred))
+print("Precision best model:",precision_score(ytest,best_model_pred))
+print("Accuracy best model:",accuracy_score(ytest,best_model_pred))
+plt.figure(figsize=(8, 6))
+RocCurveDisplay.from_estimator(
+    best_model,
+    xtest,
+    ytest,
+    name='Best model ROC',
+)
+plt.show()
+TN, FP, FN, TP = confusion_matrix(ytest, best_model_pred).ravel()
+FPR_best_model = FP / (FP + TN) if (FP + TN) != 0 else 0
+FNR_best_model = 1-recall_score(ytest, best_model_pred)
+print("False Positive Rate best model:",FPR_best_model)
+print("False Negative Rate best model:",FNR_best_model)
 
 joblib.dump(models["RandomForest"],"Finsecure_Bankmodel.joblib")
+joblib.dump(best_model,"Finsecure_Bankmodel_Pro.joblib")
+"""
+Nouvelle Interpretation
+Recall actuelle : 71%
+Precision : 100ù
+FPR (False Positive Rate):
+FNR (False Negative Rate):
+"""
 print(xtest.columns)
