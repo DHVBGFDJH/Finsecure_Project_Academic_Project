@@ -4,15 +4,15 @@ from flask import Flask,request,jsonify
 from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
-model = joblib.load('Finsecure_Bankmodel.joblib')
+model = joblib.load('../Finsecure_Bankmodel.joblib')
 hot_encoder = joblib.load('Hot_encooder.joblib')
 scaler = joblib.load('Scaler.joblib')
-decisional_seuil = 0.2
+decisional_seuil = 0.14
 @app.route('/Finsecure_predict_systeme',methods=['POST'])
 def Finsecure_predict_systeme():
     try:
         json_data = request.get_json()
-
+        model_version = json_data['model_version']
         new_data = pd.DataFrame([{
             # Variables numériques
             "age_client": json_data['age_client'],
@@ -55,6 +55,9 @@ def Finsecure_predict_systeme():
         )
         final_data = pd.concat([scale_data_df, hot_encoded_data_df], axis=1)
         #predict
+        if model_version == "Pro":
+            model = joblib.load('../Finsecure_Bankmodel_Pro.joblib')
+
         predict_data = model.predict_proba(final_data)
         predict = (predict_data[:, 1] >= decisional_seuil).astype(int)
 
@@ -62,9 +65,12 @@ def Finsecure_predict_systeme():
         print("Probabilité non-fraude :", predict_data[0][0])
         print("Probabilité fraude :", predict_data[0][1])
         return jsonify({
+            "model_version": model_version,
+            "decision_threshold": decisional_seuil,
             "prediction": int(predict[0]),
             "classes": model.classes_.tolist(),
-            "probabilites": predict_data[0].tolist()
+            "probabilites": predict_data[0].tolist(),
+            "probabilite_fraude": float(predict_data[0][1])
         }), 200
     except Exception as e:
         return jsonify({"error":str(e)}),401
