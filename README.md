@@ -1,63 +1,56 @@
 # 🏦 FineSecure Bank
-### AI-Powered Banking Fraud Detection — Experimental Machine Learning Project
+### Experimental Banking Fraud Detection System Using Machine Learning
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
 ![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange)
 ![Backend](https://img.shields.io/badge/Backend-Flask-black?logo=flask)
-![Status](https://img.shields.io/badge/Status-Experimental%20Prototype-yellow)
+![Status](https://img.shields.io/badge/Status-Prototype-yellow)
 
 ## 📌 Overview
 
-**FineSecure Bank** is an academic project exploring how Machine Learning can help identify potentially fraudulent banking transactions.
+**FineSecure Bank** is an academic project exploring the application of Machine Learning to banking fraud detection.
 
-The system analyzes transaction, customer, device, authentication, and merchant information to estimate the probability of fraud.
+The objective is to develop a system capable of analyzing various financial transaction characteristics to estimate the probability of a transaction being fraudulent.
 
-The project is organized around three components:
+The project is built around three main components:
 
-- **Machine Learning:** two Random Forest models, Neutral and Pro.
-- **Backend:** a Flask API that preprocesses transaction data and returns model predictions.
-- **Frontend:** a web interface for submitting transactions and displaying the API results.
+- **Machine Learning:** Training and implementation of a Random Forest model.
+- **Backend:** A Flask API responsible for processing prediction requests.
+- **Frontend:** An interactive interface for simulating transactions and displaying prediction results.
 
-FineSecure Bank is an experimental academic prototype. It has not been validated for production banking use.
+This project is an experimental and educational prototype. It is not a production-ready banking fraud detection solution.
 
 ---
 
-## 🎯 Project Objectives
+## 🎯 Objectives
 
-- Explore Machine Learning techniques for banking fraud detection.
-- Compare two trained models: Neutral and Pro.
-- Study how decision thresholds affect classification results.
+- Explore the application of Machine Learning to fraud detection.
+- Compare several classification algorithms.
+- Study the impact of the decision threshold on model performance.
 - Analyze the trade-offs between Precision, Recall, and False Positive Rate.
-- Expose predictions through a Flask REST API.
-- Build an interface that communicates with the API.
+- Develop an API capable of communicating with a trained model.
+- Build an interface to test and visualize predictions.
 
 ---
 
-## 🧠 Machine Learning
+## 🧠 Machine Learning Approach
 
-### Models
+### 1. Algorithms Studied
 
-FineSecure currently exposes two Random Forest models:
+Several classification algorithms have been explored:
 
-| Model | Model file | Decision threshold |
-|---|---|---:|
-| Neutral | `Finsecure_Bankmodel.joblib` | **0.20** |
-| Pro | `Finsecure_Bankmodel_Pro.joblib` | **0.14** |
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- K-Nearest Neighbors (KNN)
 
-The selected model is specified in the API request through the `model_version` field.
+The model currently used for predictions is a **Random Forest Classifier**.
 
-- `model_version: "Neutral"` selects the Neutral model.
-- `model_version: "Pro"` selects the Pro model.
+### 2. Features Used
 
-The decision threshold is applied by the Flask backend. A transaction is classified as potentially fraudulent when its predicted fraud probability is greater than or equal to the selected model's threshold.
+The model uses 18 explanatory features divided into three categories.
 
-**Thresholds are model-specific:** Neutral uses 0.20 (20%), while Pro uses 0.14 (14%).
-
-### Input Features
-
-The prediction request contains 18 features.
-
-**Numerical features**
+**Numerical features:**
 - `age_client`
 - `anciennete_compte_mois`
 - `montant_eur`
@@ -66,12 +59,12 @@ The prediction request contains 18 features.
 - `tentatives_echec_24h`
 - `nb_transactions_1h`
 
-**Binary features**
+**Binary features:**
 - `nouvel_appareil`
 - `nouveau_marchand`
 - `changement_mdp_7j`
 
-**Categorical features**
+**Categorical features:**
 - `jour_semaine`
 - `segment_client`
 - `type_carte`
@@ -81,99 +74,37 @@ The prediction request contains 18 features.
 - `pays_ip`
 - `authentification_3ds`
 
-### Preprocessing
+### 3. Data Preprocessing
 
-The Flask server uses the fitted preprocessing objects saved with Joblib:
+Two main preprocessing techniques are used:
 
-| Component | Purpose |
+| Technique | Purpose |
 |---|---|
-| `StandardScaler` | Scales numerical features |
-| `OneHotEncoder` | Encodes categorical features |
-| `Joblib` | Loads the trained models and preprocessing objects |
+| StandardScaler | Standardization of numerical features |
+| OneHotEncoder | Encoding of categorical features |
 
-Categorical values sent by the frontend must match categories supported by the fitted OneHotEncoder, including spelling, accents, and capitalization.
+Missing values are handled and duplicate records are removed during data preparation.
+
+### 4. Decision Threshold
+
+The current decision threshold is **0.20**.
+
+The classification process works as follows:
+
+- Fraud probability below 0.20: the transaction is classified as legitimate.
+- Fraud probability equal to or above 0.20: the transaction is classified as fraudulent.
+
+This threshold prioritizes fraud detection, but it can also increase the number of false alerts.
 
 ---
 
 ## 📊 Model Evaluation
 
-### Evaluation setup
+Several experiments have been conducted to evaluate the model's behavior on different transaction samples.
 
-The comparison below uses the available 5,000-transaction evaluation results, consisting of 2,500 legitimate transactions and 2,500 fraudulent transactions.
+The results are presented transparently to illustrate the model's performance and its limitations.
 
-The Neutral results are reported at threshold **0.20**. The Pro results are reported at threshold **0.14**.
-
-These are results on a generated experimental dataset; they should not be interpreted as expected performance on real banking transactions.
-
-### Neutral model — threshold 0.20
-
-| Metric | Result |
-|---|---:|
-| TN | 1,476 |
-| FP | 1,024 |
-| FN | 446 |
-| TP | 2,054 |
-| Accuracy | **70.60%** |
-| Precision | **66.73%** |
-| Recall | **82.16%** |
-| Specificity | **59.04%** |
-| False Positive Rate (FPR) | **40.96%** |
-| False Negative Rate (FNR) | **17.84%** |
-| F1-score | **73.65%** |
-| ROC-AUC | **78.73%** |
-
-**Interpretation**
-
-At the 0.20 threshold, the Neutral model detects 2,054 of the 2,500 fraudulent transactions. It misses 446 fraud cases and incorrectly flags 1,024 legitimate transactions.
-
-### Pro model — threshold 0.14
-
-| Metric | Result |
-|---|---:|
-| TN | 1,401 |
-| FP | 1,099 |
-| FN | 623 |
-| TP | 1,877 |
-| Accuracy | **65.56%** |
-| Precision | **63.07%** |
-| Recall | **75.08%** |
-| Specificity | **56.04%** |
-| False Positive Rate (FPR) | **43.96%** |
-| False Negative Rate (FNR) | **24.92%** |
-| F1-score | **68.55%** |
-| ROC-AUC | **73.14%** |
-
-**Interpretation**
-
-At the 0.14 threshold, the Pro model detects 1,877 of the 2,500 fraudulent transactions. It misses 623 fraud cases and incorrectly flags 1,099 legitimate transactions.
-
-The Pro threshold of 0.14 is a threshold-selection result from the evaluated prediction probabilities. It is not a guarantee that the Pro model will perform better than Neutral.
-
-### Neutral vs. Pro
-
-| Metric | Neutral (0.20) | Pro (0.14) |
-|---|---:|---:|
-| Accuracy | **70.60%** | 65.56% |
-| Precision | **66.73%** | 63.07% |
-| Recall | **82.16%** | 75.08% |
-| Specificity | **59.04%** | 56.04% |
-| FPR | **40.96%** | 43.96% |
-| FNR | **17.84%** | 24.92% |
-| F1-score | **73.65%** | 68.55% |
-| ROC-AUC | **78.73%** | 73.14% |
-
-**Reading the results**
-
-- On these reported 5,000-transaction results, Neutral has higher Accuracy, Precision, Recall, Specificity, and F1-score.
-- Neutral also has a lower FPR and FNR in this comparison.
-- ROC-AUC measures the models' ability to rank positive and negative examples across thresholds; it is not determined by the selected decision threshold.
-- A threshold changes the final class predictions, so Precision, Recall, FPR, FNR, and the confusion matrix can change when the threshold changes.
-
-The comparison is only meaningful as a direct model comparison if both sets of predictions were produced on the same held-out transactions with the same labels and evaluation procedure. The generated dataset is balanced and synthetic, so these metrics do not establish real-world banking performance.
-
-### Earlier 500-transaction experiment
-
-An earlier experiment recorded the following results:
+### Experiment 1: 500 Transactions
 
 | Metric | Result |
 |---|---:|
@@ -190,7 +121,93 @@ An earlier experiment recorded the following results:
 | F1-score | 75.69% |
 | ROC-AUC | 82.10% |
 
-This is retained as a historical experiment and should not be compared directly with the 5,000-transaction results unless the datasets and evaluation procedures are confirmed to be equivalent.
+**Observation:**
+
+Out of 204 fraudulent transactions, the model correctly detects 165 and misses 39.
+
+Among the 282 legitimate transactions, 67 are incorrectly classified as fraudulent.
+
+### Experiment 2: 5,000 Transactions — Initial Results
+
+| Metric | Result |
+|---|---:|
+| TN | 1,436 |
+| FP | 1,064 |
+| FN | 451 |
+| TP | 2,049 |
+| Accuracy | 69.70% |
+| Precision | 65.82% |
+| Recall | 81.96% |
+| Specificity | 57.44% |
+| FPR | 42.56% |
+| FNR | 18.04% |
+| F1-score | 73.01% |
+| ROC-AUC | 79.18% |
+
+**Observation:**
+
+Out of 2,500 fraudulent transactions, the model detects 2,049 and misses 451.
+
+Among the 2,500 legitimate transactions, it correctly identifies 1,436 but incorrectly flags 1,064 as fraudulent.
+
+### Experiment 3: 5,000 Transactions — Updated Model Results
+
+Following an adjustment to the Random Forest configuration, a new experiment was conducted on 5,000 transactions.
+
+| Metric | Result |
+|---|---:|
+| TN | 1,476 |
+| FP | 1,024 |
+| FN | 446 |
+| TP | 2,054 |
+| Accuracy | 70.60% |
+| Precision | 66.73% |
+| Recall | 82.16% |
+| Specificity | 59.04% |
+| FPR | 40.96% |
+| FNR | 17.84% |
+| F1-score | 73.65% |
+| ROC-AUC | 78.73% |
+
+**Observation:**
+
+Out of 2,500 fraudulent transactions, the model correctly detects 2,054 and misses 446.
+
+Among the 2,500 legitimate transactions, it correctly identifies 1,476 and incorrectly flags 1,024.
+
+Compared with the previous 5,000-transaction experiment:
+
+- 40 fewer false positives.
+- 5 additional correctly detected fraudulent transactions.
+- Accuracy increased from 69.70% to 70.60%.
+- Recall increased from 81.96% to 82.16%.
+- F1-score increased from 73.01% to 73.65%.
+- ROC-AUC decreased slightly from 79.18% to 78.73%.
+
+The updated configuration improves most classification metrics at the current decision threshold, although its ROC-AUC is slightly lower.
+
+### Comparison: 500 vs. 5,000 Transactions (Updated Results)
+
+| Metric | 500 Transactions | 5,000 Transactions |
+|---|---:|---:|
+| Accuracy | 74.70% | 70.60% |
+| Precision | 71.12% | 66.73% |
+| Recall | 80.88% | 82.16% |
+| Specificity | 68.84% | 59.04% |
+| FPR | 31.16% | 40.96% |
+| FNR | 19.12% | 17.84% |
+| F1-score | 75.69% | 73.65% |
+| ROC-AUC | 82.10% | 78.73% |
+
+**Overall Analysis:**
+
+The results show that the model maintains a relatively stable Recall, around 81–82%.
+
+However, the 5,000-transaction experiment shows lower Precision and Specificity, alongside a higher False Positive Rate.
+
+This means that the model detects a large proportion of fraudulent transactions but also incorrectly classifies a significant number of legitimate transactions.
+
+These experiments alone are not sufficient to demonstrate reliable generalization under real-world conditions. Further analysis of the datasets and testing conditions is required.
 
 ---
 
@@ -198,231 +215,200 @@ This is retained as a historical experiment and should not be compared directly 
 
 ### Strengths
 
-- Analysis of multiple customer and transaction characteristics.
-- Two model versions that can be selected through the API.
-- Fraud probability output through `predict_proba`.
-- Model-specific decision thresholds.
-- Separate frontend, Flask backend, preprocessing, and model artifacts.
-- Evaluation using confusion matrices and multiple classification metrics.
+- Simultaneous analysis of multiple transaction characteristics.
+- Use of an algorithm capable of modeling non-linear relationships.
+- Generation of prediction probabilities.
+- Configurable decision threshold.
+- Architecture separating the model, backend, and frontend.
+- Ability to compare several evaluation metrics to understand model behavior.
 
 ### Limitations
 
-- False positive rates remain high in the reported 5,000-transaction experiments.
-- Some fraudulent transactions are missed.
-- Results depend on the quality and representativeness of the data.
-- The evaluation dataset is synthetic and balanced; real banking fraud prevalence is generally different.
-- Performance has not been validated in a real banking environment.
-- Backend security, monitoring, and robustness require further work before any production deployment.
+- High false alert rate, particularly in the 5,000-transaction experiments.
+- Some fraudulent transactions remain undetected.
+- Model performance depends on data quality and representativeness.
+- No validation in a real banking environment.
+- Hyperparameter optimization remains an area for further study.
+- Backend security and robustness need improvement before any real-world deployment.
+- Preprocessing and evaluation procedures require further methodological validation.
 
-**Important:** Accuracy alone is not sufficient to evaluate a fraud detection system. Precision, Recall, Specificity, FPR, FNR, F1-score, ROC-AUC, and the confusion matrix should be considered together.
+**Important:** A high Accuracy score alone is not enough to demonstrate the effectiveness of a fraud detection system. Recall, Precision, FPR, FNR, and the confusion matrix must be considered together.
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Project Architecture
+
+The general workflow is:
 
 ```text
-                    USER
-                      |
-                      v
-                WEB INTERFACE
-                      |
-                      | HTTP POST + JSON
-                      v
-                  FLASK API
-                      |
-                      v
-                 DATA PREPROCESSING
-                  /             \
-                 v               v
-          StandardScaler    OneHotEncoder
-                  \             /
-                   \           /
-                    v         v
-                  MODEL SELECTION
-                  /             \
-                 v               v
-              NEUTRAL            PRO
-             threshold 0.20   threshold 0.14
-                  \             /
-                   \           /
-                    v         v
-                 FRAUD PROBABILITY
-                      |
-                      v
-                THRESHOLD DECISION
-                      |
-                      v
-                JSON API RESPONSE
-                      |
-                      v
-                 WEB INTERFACE
+              USER
+                |
+                v
+          WEB INTERFACE
+                |
+                | HTTP POST Request
+                v
+            FLASK API
+                |
+                v
+          PREPROCESSING
+           /          \
+          v            v
+   StandardScaler   OneHotEncoder
+          \            /
+           \          /
+            v        v
+            RANDOM FOREST
+                |
+                v
+           PROBABILITIES
+                |
+                v
+          DECISION THRESHOLD
+                |
+                v
+          FINAL PREDICTION
+                |
+                v
+          WEB INTERFACE
 ```
 
----
+### Prediction Endpoint
 
-## 🔌 Flask API
-
-The backend exposes one prediction endpoint for both models.
+The API exposes the following route:
 
 ```http
 POST /Finsecure_predict_systeme
 ```
 
-Local development URL:
+Example local address:
 
 ```text
 http://127.0.0.1:5000/Finsecure_predict_systeme
 ```
 
-The frontend must send a JSON body containing the 18 input features and the model selector.
+The API receives transaction features in JSON format and returns a prediction.
 
-Example model selector:
-
-```json
-{
-  "model_version": "Neutral"
-}
-```
-
-For the Pro model:
+Example response:
 
 ```json
 {
-  "model_version": "Pro"
+    "prediction": 0,
+    "classes": [0, 1],
+    "probabilites": [0.85, 0.15]
 }
 ```
 
-These snippets show the model selector only; a valid prediction request must also include all 18 required transaction features.
+Interpretation:
 
-### Response fields
-
-The Flask API returns:
-
-| Field | Meaning |
-|---|---|
-| `model_version` | Model version used for the prediction |
-| `decision_threshold` | Threshold applied by the backend |
-| `prediction` | `0` for legitimate classification, `1` for potential fraud |
-| `classes` | Class order used by the model |
-| `probabilites` | Probability values corresponding to `classes` |
-| `probabilite_fraude` | Probability assigned to the fraud class |
-
-Example response shape:
-
-```json
-{
-  "model_version": "Pro",
-  "decision_threshold": 0.14,
-  "prediction": 1,
-  "classes": [0, 1],
-  "probabilites": [0.12, 0.88],
-  "probabilite_fraude": 0.88
-}
-```
-
-The response values above are illustrative. The frontend must display the actual values returned by Flask and must not generate its own prediction.
+- `0`: Transaction classified as legitimate.
+- `1`: Transaction classified as fraudulent.
+- `probabilites`: Probabilities associated with each class, following the order specified in `classes`.
 
 ---
 
-## 🛠️ Technologies
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python | Main programming language |
 | Pandas | Data manipulation |
 | NumPy | Numerical computing |
-| Scikit-learn | Preprocessing and Machine Learning |
-| Joblib | Model and preprocessing serialization |
-| Flask | REST API |
+| Scikit-learn | Data preprocessing and Machine Learning |
+| Matplotlib | Data visualization |
+| Seaborn | Statistical visualization |
+| Joblib | Model serialization and loading |
+| Flask | API development |
 | Flask-CORS | Cross-origin request handling |
-| Matplotlib / Seaborn | Data visualization |
-| React / TypeScript or HTML / CSS / JavaScript | Frontend interface, depending on implementation |
+| HTML / CSS / JavaScript | Web interface |
 
 ---
 
 ## 🚀 Installation and Execution
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/FineSecure-Bank.git
 cd FineSecure-Bank
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Ubuntu/Linux:
+On Ubuntu/Linux:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Windows:
+On Windows:
 
 ```bash
 .venv\Scripts\activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install pandas numpy scikit-learn matplotlib seaborn flask flask-cors joblib
 ```
 
-### 4. Start the Flask backend
+### 4. Start the Backend
 
-From the directory containing the server file:
+From the directory containing the Flask server:
 
 ```bash
 python finesecure_predict_server.py
 ```
 
-The API will be available at:
+The API will be available locally at:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-Ensure that the following artifacts exist at the paths expected by the server:
+**Note:** The trained model and saved preprocessing files (`.joblib`) must be available at the locations expected by the server.
 
-- `Finsecure_Bankmodel.joblib`
-- `Finsecure_Bankmodel_Pro.joblib`
-- `Hot_encooder.joblib`
-- `Scaler.joblib`
-
-Configure the frontend API base URL to point to the running Flask server.
+The frontend must also be configured to send requests to the API address.
 
 ---
 
 ## 🔬 Future Improvements
 
-- Evaluate both models on the same independent, representative test set.
-- Validate thresholds on a validation set and report final metrics on a separate test set.
-- Reduce false alerts while maintaining an acceptable fraud detection rate.
-- Improve data quality, coverage, and representativeness.
-- Optimize model hyperparameters.
-- Add model explainability.
-- Improve API validation, authentication, logging, and monitoring.
-- Monitor model performance and data drift over time.
+FineSecure Bank is designed as an evolving project.
+
+Potential future improvements include:
+
+- Random Forest hyperparameter optimization.
+- Further study of decision threshold selection.
+- Reduction of the false alert rate.
+- Improvement of the model's generalization capabilities.
+- Evaluation on additional datasets.
+- API security improvements.
+- Integration of model explainability techniques.
+- Monitoring of model performance over time.
 
 ---
 
 ## ⚠️ Disclaimer
 
-FineSecure Bank is an academic prototype developed for learning and experimentation.
+FineSecure Bank is an academic prototype developed for learning and experimentation purposes.
 
-The reported metrics are based on experimental data and do not guarantee the detection of real-world banking fraud. The project has not been validated for production use and must not be used to make real financial decisions.
+The results presented do not guarantee the detection of real-world banking fraud.
+
+The project has not been validated for production use and must not be used to make real financial decisions.
 
 ---
 
-## 👨‍💻 Authors
+## 👨‍💻 Author
 
 **Darickson GBAGUIDI and Pierre Louis Thenaisy**
 
-Bachelor's students in Artificial Intelligence at the University of Technology of Troyes (UTT), France.
+Bachelor's student in Artificial Intelligence at the University of Technology of Troyes (UTT), France.
 
-**Areas of interest:** Artificial Intelligence, Machine Learning, and software development.
+Areas of interest:
+- Artificial Intelligence
