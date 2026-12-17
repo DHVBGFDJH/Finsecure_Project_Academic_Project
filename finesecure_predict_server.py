@@ -4,7 +4,7 @@ from flask import Flask,request,jsonify
 from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
-model = joblib.load('../Finsecure_Bankmodel.joblib')
+model = joblib.load('Finsecure_Bankmodel.joblib')
 hot_encoder = joblib.load('Hot_encooder.joblib')
 scaler = joblib.load('Scaler.joblib')
 decisional_seuil = 0.20
