@@ -1,5 +1,6 @@
 Flask
 Flask-Cors
+gunicorn==23.0.0
 joblib
 pandas
 numpy
