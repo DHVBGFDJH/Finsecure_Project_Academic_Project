@@ -1,10 +1,43 @@
-# 🏦 FineSecure Bank
-### Experimental Banking Fraud Detection System Using Machine Learning
+<!-- vitrine:debut -->
+<p align="center">
+  <img src="docs/vitrine/logo.png" width="200" alt="FinSecure Bank logo">
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)
-![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange)
-![Backend](https://img.shields.io/badge/Backend-Flask-black?logo=flask)
-![Status](https://img.shields.io/badge/Status-Prototype-yellow)
+<h1 align="center">FinSecure Bank: machine-learning fraud detection for card payments</h1>
+
+<p align="center"><b>Score every card payment, stop the frauds, and keep honest customers out of the way.</b></p>
+
+<p align="center">
+  Four classifiers compared on a quarter of card transactions; a Random Forest with a 0.20 decision threshold is served through a Flask API.<br>
+  Academic project · Bachelor in Artificial Intelligence · UTT (Université de Technologie de Troyes).
+</p>
+
+<p align="center">
+  <img src="docs/vitrine/badge-1.png" height="24" alt="Python: 3.x">
+  <img src="docs/vitrine/badge-2.png" height="24" alt="scikit-learn: Random Forest">
+  <img src="docs/vitrine/badge-3.png" height="24" alt="Flask: REST API">
+  <img src="docs/vitrine/badge-4.png" height="24" alt="status: academic prototype">
+</p>
+
+<p align="center">
+  <a href="#-overview">📌 Overview</a> ·
+  <a href="#-machine-learning-approach">🧠 Machine Learning Approach</a> ·
+  <a href="#-model-evaluation">📊 Model Evaluation</a> ·
+  <a href="#-project-architecture">🏗️ Project Architecture</a> ·
+  <a href="#-installation-and-execution">🚀 Installation and Execution</a> ·
+  <a href="#-disclaimer">⚠️ Disclaimer</a>
+</p>
+
+<p align="center">
+  <a href="#-installation-and-execution"><img src="docs/vitrine/bouton-1.png" height="36" alt="Installation"></a>
+  <a href="#-model-evaluation"><img src="docs/vitrine/bouton-2.png" height="36" alt="Model evaluation"></a>
+</p>
+
+<p align="center">
+  <img src="docs/vitrine/hero.png" width="100%" alt="ROC curves of the four models: the Random Forest separates frauds from normal payments best (AUC 0.95).">
+</p>
+<p align="center"><sub>ROC curves of the four models: the Random Forest separates frauds from normal payments best (AUC 0.95).</sub></p>
+<!-- vitrine:fin -->
 
 ## 📌 Overview
 
