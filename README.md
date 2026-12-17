@@ -24,13 +24,14 @@
   <a href="#-machine-learning-approach">🧠 Machine Learning Approach</a> ·
   <a href="#-model-evaluation">📊 Model Evaluation</a> ·
   <a href="#-project-architecture">🏗️ Project Architecture</a> ·
-  <a href="#-installation-and-execution">🚀 Installation and Execution</a> ·
-  <a href="#-disclaimer">⚠️ Disclaimer</a>
+  <a href="#-presentation-and-dataset">🎤 Presentation and Dataset</a> ·
+  <a href="#-installation-and-execution">🚀 Installation and Execution</a>
 </p>
 
 <p align="center">
-  <a href="#-installation-and-execution"><img src="docs/vitrine/bouton-1.png" height="36" alt="Installation"></a>
-  <a href="#-model-evaluation"><img src="docs/vitrine/bouton-2.png" height="36" alt="Model evaluation"></a>
+  <a href="presentation/"><img src="docs/vitrine/bouton-1.png" height="36" alt="Presentation"></a>
+  <a href="#-installation-and-execution"><img src="docs/vitrine/bouton-2.png" height="36" alt="Installation"></a>
+  <a href="data/"><img src="docs/vitrine/bouton-3.png" height="36" alt="Dataset"></a>
 </p>
 
 <p align="center">
@@ -337,6 +338,19 @@ Interpretation:
 - `0`: Transaction classified as legitimate.
 - `1`: Transaction classified as fraudulent.
 - `probabilites`: Probabilities associated with each class, following the order specified in `classes`.
+
+---
+
+## 🎤 Presentation and Dataset
+
+The kick-off meeting presentation (in French) and the dataset used to train the models are in this repository:
+
+| Folder | Content |
+|---|---|
+| [`presentation/`](presentation/) | interactive pitch (`index.html`, open it in a browser), the 8-minute speaker script, and how every figure was computed from this code |
+| [`data/`](data/) | `transactions_finsecure_T4_2026.csv`: 20,098 synthetic card transactions (Q4 2026), with the column dictionary |
+
+Headline figures, recomputed from `finsecure_advanced_version_2.py` with 5-fold cross-validation on the whole quarter: the **Random Forest** reaches a ROC-AUC of **0.969** and, at the **0.20** threshold, stops **86 %** of known frauds (234 of 271) with **0.26 %** false alerts on legitimate payments.
 
 ---
 
